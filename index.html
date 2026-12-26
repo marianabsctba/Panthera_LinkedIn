@@ -18,23 +18,29 @@
   <section class="inicio">
     <div class="lado">
       <h1>Seu ano no LinkedIn, para achar emprego</h1>
-      <p class="fraco">Envie o arquivo do LinkedIn e baixe seu cartão animado.</p>
+      <p class="fraco">Transforme suas estatísticas em um cartão animado. Escolha a cor, baixe e poste.</p>
 
+      <h2 class="passo"><span>1</span> Exporte seu ano</h2>
+      <ol class="fraco">
+        <li>Abra suas estatísticas no computador</li>
+        <li>Confira se o período está em <b>365 dias</b></li>
+        <li>Clique em <b>Exportar</b> e salve o arquivo do Excel</li>
+      </ol>
+      <a class="abrir" href="https://www.linkedin.com/analytics/creator/content/?metricType=IMPRESSIONS&amp;timeRange=past_365_days" target="_blank" rel="noopener noreferrer">Abrir minhas estatísticas do LinkedIn</a>
+
+      <h2 class="passo"><span>2</span> Envie o arquivo</h2>
       <label class="solte" id="solte">
         <input type="file" id="arquivo" accept=".xlsx,.zip,.csv" multiple>
-        <strong>Escolher arquivo</strong>
-        <span>ou solte aqui</span>
+        <strong>Escolher o arquivo do Excel</strong>
+        <span>ou solte aqui, o nome começa com AggregateAnalytics</span>
       </label>
       <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
       <p class="fraco miudo">O arquivo abre no seu navegador e não é enviado a ninguém.</p>
 
       <details>
-        <summary>Onde pego o arquivo?</summary>
-        <ol>
-          <li>No computador, abra as <a href="https://www.linkedin.com/analytics/creator/content/?metricType=IMPRESSIONS&amp;timeRange=past_365_days" target="_blank" rel="noopener noreferrer">estatísticas do LinkedIn</a>.</li>
-          <li>Escolha 365 dias e clique em Exportar.</li>
-          <li>Para ver também suas candidaturas, <a href="https://www.linkedin.com/mypreferences/d/download-my-data" target="_blank" rel="noopener noreferrer">peça uma cópia dos seus dados</a> e envie o .zip.</li>
-        </ol>
+        <summary>Quero ver minhas candidaturas também</summary>
+        <p class="fraco miudo">Peça uma cópia dos seus dados ao LinkedIn. Quando o .zip chegar por e-mail, envie aqui em cima, junto com o Excel.</p>
+        <a class="abrir" href="https://www.linkedin.com/mypreferences/d/download-my-data" target="_blank" rel="noopener noreferrer">Pedir meus dados ao LinkedIn</a>
       </details>
       <details id="busca">
         <summary>Minha busca de emprego</summary>
@@ -50,6 +56,14 @@
         <legend>Métricas do GIF</legend>
         <div class="campos" id="numeros"></div>
       </fieldset>
+      <fieldset>
+        <legend>Cor</legend>
+        <div class="cores" id="cores"><label class="livre" title="Escolher outra cor"><input type="color" id="cor-livre" value="#ff1fa8" aria-label="Escolher outra cor"></label></div>
+      </fieldset>
+      <div class="campos junto">
+        <label>Desenho em movimento <select id="cena"></select></label>
+        <label>Sua foto <input type="file" id="foto" accept="image/*"></label>
+      </div>
       <button class="principal" id="baixar-gif">Baixar GIF</button>
       <progress id="andamento" max="1" value="0" hidden></progress>
       <p class="aviso" id="aviso-gif" role="status" aria-live="polite"></p>
@@ -60,9 +74,7 @@
           <label>Nome <input id="nome" maxlength="40" autocomplete="off"></label>
           <label>Frase <input id="frase" maxlength="48" autocomplete="off"></label>
           <label>Período <select id="periodo"></select></label>
-          <label>Fundo <select id="cena"></select></label>
           <label>Tamanho do GIF <select id="tamanho"><option value="1">1080 × 1350</option><option value=".6667">720 × 900, mais leve</option></select></label>
-          <label>Foto <input type="file" id="foto" accept="image/*"></label>
         </div>
       </details>
     </div>
@@ -88,7 +100,6 @@
 
 <footer><span>Powered by</span> <span class="assinatura">Mariana BS</span><p class="fraco miudo">Projeto independente, sem vínculo com o LinkedIn.</p></footer>
 <div id="dica" role="tooltip" hidden></div>
-<script src="js/logo.js"></script>
 <script src="js/leitor.js"></script>
 <script src="js/metricas.js"></script>
 <script src="js/cenas.js"></script>

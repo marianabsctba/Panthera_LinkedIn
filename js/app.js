@@ -6,7 +6,7 @@
   const MODELOS = [['ano', 'Meu ano'], ['emprego', 'Quero emprego'], ['graficos', 'Gráficos']];
 
   const exemplo = metricas.exemplo();
-  let dados = exemplo, ehExemplo = true, m, foto = null, modelo = 'ano', fraseEscrita = false, pedido = null, logo;
+  let dados = exemplo, ehExemplo = true, m, foto = null, modelo = 'ano', fraseEscrita = false, pedido = null, cor = cenas.tons('#ff1fa8');
   const escolhas = { ano: null, emprego: null };
   let doGif = {}, graficosEscolhidos = ['semanas', 'dias'];
 
@@ -19,7 +19,7 @@
   }
   const mostrar = (b) => (b.chave === 'nenhum' ? { valor: '', rotulo: '' } : b.chave === 'proprio' ? { valor: (b.valor || '').trim(), rotulo: (b.rotulo || '').trim() } : { valor: CATALOGO[b.chave][1](m.numeros[b.chave]), rotulo: CATALOGO[b.chave][0] });
   const estado = () => ({
-    logo, foto, modelo, cena: $('cena').value, nome: $('nome').value.trim(), chip: $('frase').value.trim(), exemplo: ehExemplo,
+    cor, foto, modelo, cena: $('cena').value, nome: $('nome').value.trim(), chip: $('frase').value.trim(), exemplo: ehExemplo,
     periodo: m.periodoTexto, blocos: blocos().map(mostrar), graficos: graficosEscolhidos.filter((k) => doGif[k]).map((k) => doGif[k])
   });
 
@@ -52,7 +52,7 @@
       return;
     }
     $('numeros').replaceChildren(...blocos().flatMap((b, i) => {
-      const r = html('label', i ? 'Número ' + (i + 1) : 'Número grande'), s = html('select');
+      const r = html('label', 'Número ' + (i + 1)), s = html('select');
       for (const [k, [nome]] of Object.entries(CATALOGO)) if (m.numeros[k] != null) s.add(new Option(nome, k));
       s.add(new Option('Escrever o meu', 'proprio')); s.add(new Option('Nenhum', 'nenhum')); s.value = b.chave;
       s.onchange = () => { b.chave = s.value; montarNumeros(); mudouCartao(); }; r.append(s);
@@ -143,6 +143,20 @@
   }
   $('modelos').append(...MODELOS.map(([k, nome]) => { const b = html('button', nome); b.type = 'button'; b.dataset.modelo = k; b.onclick = () => { trocarModelo(k); montarNumeros(); mudouCartao(); }; return b; }));
   for (const [k, [nome]] of Object.entries(cenas.LISTA)) $('cena').add(new Option(nome, k));
+  function trocarCor(hex, livre) {
+    cor = cenas.tons(hex);
+    for (const b of $('cores').querySelectorAll('button')) b.setAttribute('aria-pressed', !livre && b.dataset.cor === hex);
+    $('cor-livre').parentElement.classList.toggle('marcada', !!livre);
+    if (m) mudouCartao();
+  }
+  $('cores').prepend(...Object.entries(cenas.PALETAS).map(([nome, hex]) => {
+    const b = html('button'), k = cenas.tons(hex);
+    b.type = 'button'; b.dataset.cor = hex; b.title = nome; b.setAttribute('aria-label', nome);
+    b.style.background = `linear-gradient(135deg, ${k.medio}, ${k.base} 40%, ${k.luz} 55%, ${k.base} 75%)`;
+    b.onclick = () => trocarCor(hex); return b;
+  }));
+  $('cor-livre').oninput = () => trocarCor($('cor-livre').value, true);
+  trocarCor('#ff1fa8');
   $('cena').onchange = $('nome').oninput = $('tamanho').onchange = mudouCartao;
   $('frase').oninput = () => { fraseEscrita = $('frase').value !== ''; mudouCartao(); };
   $('periodo').onchange = recalcular;
@@ -177,8 +191,7 @@
 
   /* ---------- início ---------- */
   (async () => {
-    logo = new Image(); logo.src = Panthera.LOGO;
-    await Promise.all([logo.decode(), ...[400, 500, 600, 700, 800].map((p) => document.fonts.load(p + ' 20px Inter'))].map((x) => x.catch(() => {})));
+    await Promise.all([400, 500, 600, 700, 800].map((p) => document.fonts.load(p + ' 20px Inter').catch(() => {})));
     $('nome').value = exemplo.estatisticas.nome; trocarModelo('ano'); novosDados(); requestAnimationFrame(animar);
   })();
 })();

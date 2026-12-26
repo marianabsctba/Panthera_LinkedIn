@@ -10,13 +10,15 @@ Seu ano no LinkedIn em um cartão animado, com gráficos e dicas para achar empr
 
 1. Abra o `index.html` com dois cliques.
 2. No LinkedIn, abra as [estatísticas de conteúdo](https://www.linkedin.com/analytics/creator/content/?metricType=IMPRESSIONS&timeRange=past_365_days), escolha 365 dias e clique em Exportar.
-3. Envie o arquivo `AggregateAnalytics_….xlsx`, escolha as métricas e baixe o GIF.
+3. Envie o arquivo `AggregateAnalytics_….xlsx`, escolha as métricas, a cor e o desenho, e baixe o GIF.
 
 Para ver também candidaturas, vagas salvas, conexões e convites, [peça uma cópia dos seus dados](https://www.linkedin.com/mypreferences/d/download-my-data) e envie o `.zip` junto.
 
 ## O que tem
 
-- **Três cartões:** Meu ano, Quero emprego e Gráficos. Todos em GIF ou imagem parada, com as métricas que você escolher.
+- **Três cartões:** Meu ano, Quero emprego e Gráficos. Todos em GIF ou imagem parada, com a sua foto e as métricas que você escolher.
+- **Oito desenhos em movimento:** fitas, metal líquido, ondas, espiral, aurora, relevo, velocidade e garras.
+- **A cor que quiser:** sete paletas metálicas prontas ou qualquer outra cor.
 - **Gráficos:** impressões por dia, calendário do ano, dia da semana, engajamento, seguidores, e quem vê você por nível, cargo, setor, cidade e tamanho de empresa.
 - **Para achar emprego:** dia em que você mais aparece, quanto do público decide contratação, onde a sua busca trava, vagas e recrutadores das empresas de quem vê você, e um texto pronto para o currículo.
 

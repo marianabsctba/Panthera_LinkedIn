@@ -74,8 +74,10 @@
       },
       quadro(rgba, atraso) {
         const agora = new Uint8Array(larg * alt), px = new Uint8Array(larg * alt);
-        const trama = [-3, 1, -2, 2, 3, -1, 2, -2, -2, 2, -3, 1, 2, -2, 3, -1], lim = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
+        const trama = [-2, 1, -1, 1, 2, -1, 1, -2, -1, 1, -2, 1, 1, -1, 2, -1], lim = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
         for (let i = 0, y = 0; y < alt; y++) for (let x = 0; x < larg; x++, i++) {
+          /* Diferença que o olho não vê fica como estava, para o arquivo cair. No escuro a margem é menor, senão ficam rastros. */
+          if (antes) { const a = paleta[antes[i]]; if (Math.abs(rgba[i * 4] - a[0]) + Math.abs(rgba[i * 4 + 1] - a[1]) + Math.abs(rgba[i * 4 + 2] - a[2]) < (a[0] + a[1] + a[2] < 150 ? 5 : 18)) { agora[i] = antes[i]; px[i] = TRANSPARENTE; continue; } }
           const d = trama[(y & 3) << 2 | x & 3], q = perto(lim(rgba[i * 4] + d), lim(rgba[i * 4 + 1] + d), lim(rgba[i * 4 + 2] + d));
           agora[i] = q; px[i] = antes && antes[i] === q ? TRANSPARENTE : q;
         }
