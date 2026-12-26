@@ -139,6 +139,7 @@
   /* ---------- controles ---------- */
   function trocarModelo(novo) {
     modelo = novo;
+    $('circulo').hidden = modelo === 'graficos';
     for (const b of $('modelos').children) b.setAttribute('aria-pressed', b.dataset.modelo === modelo);
   }
   $('modelos').append(...MODELOS.map(([k, nome]) => { const b = html('button', nome); b.type = 'button'; b.dataset.modelo = k; b.onclick = () => { trocarModelo(k); montarNumeros(); mudouCartao(); }; return b; }));
@@ -160,9 +161,17 @@
   $('cena').onchange = $('nome').oninput = $('tamanho').onchange = mudouCartao;
   $('frase').oninput = () => { fraseEscrita = $('frase').value !== ''; mudouCartao(); };
   $('periodo').onchange = recalcular;
-  $('foto').onchange = async (e) => {
-    try { foto = e.target.files[0] ? await createImageBitmap(e.target.files[0]) : null; mudouCartao(); } catch { foto = null; $('aviso-gif').textContent = 'Não consegui abrir essa foto.'; }
-  };
+  async function trocarFoto(arquivo) {
+    try { foto = arquivo ? await createImageBitmap(arquivo) : null; } catch { $('aviso-gif').textContent = 'Não consegui abrir essa foto. Tente uma em JPG ou PNG.'; return; }
+    $('circulo').classList.toggle('com-foto', !!foto); $('tirar-foto').hidden = !foto;
+    $('circulo-texto').textContent = foto ? 'Trocar' : '+ Foto'; $('foto-texto').textContent = foto ? 'Trocar foto' : 'Colocar minha foto';
+    /* O modelo de gráficos não tem círculo: volta para um que mostra a foto. */
+    if (foto && modelo === 'graficos') { trocarModelo('ano'); montarNumeros(); }
+    mudouCartao();
+  }
+  $('foto').onchange = (e) => { if (e.target.files[0]) trocarFoto(e.target.files[0]); e.target.value = ''; };
+  $('tirar-foto').onclick = () => trocarFoto(null);
+  $('moldura').ondrop = (e) => { if (e.dataTransfer.files[0]) trocarFoto(e.dataTransfer.files[0]); };
   $('copiar').onclick = async () => {
     try { await navigator.clipboard.writeText(m.resumo); $('copiar').textContent = 'Copiado'; } catch { getSelection().selectAllChildren($('resumo')); $('copiar').textContent = 'Selecionado, use Ctrl+C'; }
     setTimeout(() => { $('copiar').textContent = 'Copiar texto'; }, 2500);

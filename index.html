@@ -50,7 +50,14 @@
     </div>
 
     <div class="cartao">
-      <canvas id="previa" width="1080" height="1350" role="img" aria-label="Prévia do cartão"></canvas>
+      <div class="moldura" id="moldura">
+        <canvas id="previa" width="1080" height="1350" role="img" aria-label="Prévia do cartão"></canvas>
+        <label class="circulo" id="circulo" for="foto"><span id="circulo-texto">+ Foto</span></label>
+      </div>
+      <div class="foto">
+        <label class="abrir"><input type="file" id="foto" accept="image/*"><span id="foto-texto">Colocar minha foto</span></label>
+        <button class="discreto" id="tirar-foto" type="button" hidden>Tirar foto</button>
+      </div>
       <div class="escolhas" role="group" aria-label="Modelo do cartão" id="modelos"></div>
       <fieldset>
         <legend>Métricas do GIF</legend>
@@ -60,9 +67,8 @@
         <legend>Cor</legend>
         <div class="cores" id="cores"><label class="livre" title="Escolher outra cor"><input type="color" id="cor-livre" value="#ff1fa8" aria-label="Escolher outra cor"></label></div>
       </fieldset>
-      <div class="campos junto">
+      <div class="campos junto um">
         <label>Desenho em movimento <select id="cena"></select></label>
-        <label>Sua foto <input type="file" id="foto" accept="image/*"></label>
       </div>
       <button class="principal" id="baixar-gif">Baixar GIF</button>
       <progress id="andamento" max="1" value="0" hidden></progress>
