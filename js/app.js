@@ -1,0 +1,184 @@
+(function () {
+  'use strict';
+  const { leitor, metricas, cartao, cenas, gif, graficos } = Panthera;
+  const $ = (id) => document.getElementById(id), { html } = graficos, { CATALOGO } = metricas;
+  const FUNIL = [['candidaturas', 'Candidaturas'], ['respostas', 'Respostas'], ['entrevistas', 'Entrevistas'], ['propostas', 'Propostas'], ['visitas', 'Visitas ao perfil'], ['buscas', 'Aparições em buscas']];
+  const MODELOS = [['ano', 'Meu ano'], ['emprego', 'Quero emprego'], ['graficos', 'Gráficos']];
+
+  const exemplo = metricas.exemplo();
+  let dados = exemplo, ehExemplo = true, m, foto = null, modelo = 'ano', fraseEscrita = false, pedido = null, logo;
+  const escolhas = { ano: null, emprego: null };
+  let doGif = {}, graficosEscolhidos = ['semanas', 'dias'];
+
+  const fraseDe = () => (modelo === 'emprego' ? 'Em busca de oportunidades' : 'Meu ' + m.ano);
+
+  function blocos() {
+    const tipo = modelo === 'emprego' ? 'emprego' : 'ano', lista = escolhas[tipo] ||= metricas.escolher(tipo, m.numeros).map((chave) => ({ chave }));
+    while (lista.length < 4) lista.push({ chave: 'nenhum' });
+    return lista;
+  }
+  const mostrar = (b) => (b.chave === 'nenhum' ? { valor: '', rotulo: '' } : b.chave === 'proprio' ? { valor: (b.valor || '').trim(), rotulo: (b.rotulo || '').trim() } : { valor: CATALOGO[b.chave][1](m.numeros[b.chave]), rotulo: CATALOGO[b.chave][0] });
+  const estado = () => ({
+    logo, foto, modelo, cena: $('cena').value, nome: $('nome').value.trim(), chip: $('frase').value.trim(), exemplo: ehExemplo,
+    periodo: m.periodoTexto, blocos: blocos().map(mostrar), graficos: graficosEscolhidos.filter((k) => doGif[k]).map((k) => doGif[k])
+  });
+
+  /* ---------- prévia ---------- */
+  const tela = $('previa'), contexto = tela.getContext('2d'), parado = matchMedia('(prefers-reduced-motion: reduce)');
+  let visivel = true, atual, ultimo = 0;
+  new IntersectionObserver(([x]) => { visivel = x.isIntersecting; }).observe(tela);
+  function animar(agora) {
+    requestAnimationFrame(animar);
+    if (!atual || !visivel || pedido || agora - ultimo < 32) return;
+    ultimo = agora;
+    cartao.pintar(contexto, parado.matches ? .7 : agora / (cartao.QUADROS * cartao.ATRASO * 10) % 1, atual);
+  }
+
+  function mudouCartao() {
+    if (pedido) { pedido.abort(new DOMException('cancelado', 'AbortError')); pedido = null; botaoLivre(); }
+    $('aviso-gif').textContent = '';
+    if (!fraseEscrita) $('frase').value = fraseDe();
+    atual = estado();
+  }
+
+  function montarNumeros() {
+    if (modelo === 'graficos') {
+      $('numeros').replaceChildren(...[0, 1].map((i) => {
+        const r = html('label', i ? 'Gráfico de baixo' : 'Gráfico de cima'), s = html('select');
+        for (const [k, g] of Object.entries(doGif)) s.add(new Option(g.titulo, k));
+        s.add(new Option('Nenhum', '')); s.value = doGif[graficosEscolhidos[i]] ? graficosEscolhidos[i] : '';
+        s.onchange = () => { graficosEscolhidos[i] = s.value; mudouCartao(); }; r.append(s); return r;
+      }));
+      return;
+    }
+    $('numeros').replaceChildren(...blocos().flatMap((b, i) => {
+      const r = html('label', i ? 'Número ' + (i + 1) : 'Número grande'), s = html('select');
+      for (const [k, [nome]] of Object.entries(CATALOGO)) if (m.numeros[k] != null) s.add(new Option(nome, k));
+      s.add(new Option('Escrever o meu', 'proprio')); s.add(new Option('Nenhum', 'nenhum')); s.value = b.chave;
+      s.onchange = () => { b.chave = s.value; montarNumeros(); mudouCartao(); }; r.append(s);
+      if (b.chave !== 'proprio') return [r];
+      const campo = (chave, dica, max) => { const e = html('input'); Object.assign(e, { value: b[chave] || '', placeholder: dica, maxLength: max }); e.setAttribute('aria-label', dica); e.oninput = () => { b[chave] = e.value; mudouCartao(); }; return e; };
+      const caixa = html('label', 'O que escrever'); caixa.append(campo('valor', 'Número', 10), campo('rotulo', 'O que ele é', 26)); return [r, caixa];
+    }));
+  }
+
+  /* ---------- painel ---------- */
+  function montarPainel() {
+    $('selo').textContent = ehExemplo ? 'exemplo, com números inventados' : m.periodoTexto;
+    const ordem = ['impressoes', 'alcance', 'engajamentos', 'taxaEngajamento', 'totalSeguidores', 'novosSeguidores', 'conversao', 'embalo', 'diaForte', 'melhorDia', 'decisores', 'rh', 'candidaturas', 'empresasDiferentes', 'taxaResposta', 'taxaEntrevista', 'propostas', 'visitas', 'buscas', 'vagasSalvas', 'conexoes', 'convitesEnviados'];
+    $('fichas').replaceChildren(...ordem.filter((k) => m.numeros[k] != null).map((k) => {
+      const f = html('div', null, 'ficha'), [nome, formato] = CATALOGO[k]; f.append(html('b', formato(m.numeros[k])), html('span', nome));
+      if (typeof m.numeros[k] === 'number') f.title = metricas.decimal(m.numeros[k], 2);
+      return f;
+    }));
+    graficos.desenhar($('graficos'), m);
+    $('dicas').replaceChildren(...m.dicas.map((d) => { const x = html('div'); x.append(html('h3', d.titulo), html('p', d.texto)); return x; }));
+    const empresas = ehExemplo ? [] : m.publico.empresa || [];
+    $('empresas-bloco').hidden = !empresas.length;
+    $('empresas').replaceChildren(...empresas.map((e) => {
+      const li = html('li'), links = html('span'), q = encodeURIComponent;
+      for (const [texto, url] of [['Vagas', 'https://www.linkedin.com/jobs/search/?keywords=' + q(e.nome)], ['Recrutadores', 'https://www.linkedin.com/search/results/people/?keywords=' + q('recrutador ' + e.nome)]]) {
+        const a = html('a', texto); Object.assign(a, { href: url, target: '_blank', rel: 'noopener noreferrer' }); a.setAttribute('aria-label', `${texto} de ${e.nome}`); links.append(a);
+      }
+      li.append(html('span', e.nome), links); return li;
+    }));
+    $('resumo-bloco').hidden = ehExemplo || !m.resumo; $('resumo').textContent = m.resumo;
+  }
+
+  function recalcular() {
+    m = metricas.calcular(dados, $('periodo').value || 'tudo');
+    doGif = metricas.graficosDoCartao(m);
+    for (const lista of Object.values(escolhas)) lista?.forEach((b) => { if (CATALOGO[b.chave] && m.numeros[b.chave] == null) b.chave = 'nenhum'; });
+    montarNumeros(); montarPainel(); mudouCartao();
+  }
+  function novosDados() {
+    const p = $('periodo'), anos = dados.estatisticas ? metricas.anos(dados.estatisticas) : [];
+    p.replaceChildren(new Option('Tudo o que está no arquivo', 'tudo'), ...anos.map((a) => new Option('Só ' + a, a)));
+    escolhas.ano = escolhas.emprego = null; graficosEscolhidos = ['semanas', 'dias']; recalcular();
+  }
+
+  /* ---------- entrada ---------- */
+  async function receber(arquivos) {
+    if (!arquivos.length) return;
+    $('aviso').textContent = 'Lendo…';
+    const base = ehExemplo ? { conta: {}, funil: lerFunil() } : { ...dados, conta: { ...dados.conta } }, erros = [];
+    let certos = 0;
+    for (const a of arquivos) {
+      try {
+        const r = await leitor.lerArquivo(a); certos++;
+        if (r.estatisticas) { base.estatisticas = r.estatisticas; if (r.estatisticas.nome) $('nome').value = r.estatisticas.nome; }
+        if (r.conta) Object.assign(base.conta, r.conta);
+      } catch (e) { erros.push(e instanceof leitor.ErroDeLeitura ? e.message : 'Não consegui abrir ' + a.name + '.'); }
+    }
+    if (certos) {
+      if (ehExemplo && $('nome').value === exemplo.estatisticas.nome) $('nome').value = '';
+      ehExemplo = false; dados = base; novosDados();
+    }
+    $('aviso').textContent = [...erros, certos ? 'Pronto, seu cartão está na prévia.' : ''].filter(Boolean).join(' ');
+  }
+  function lerFunil() {
+    const f = {};
+    for (const [k] of FUNIL) { const v = $('f-' + k).value; if (v !== '' && +v >= 0) f[k] = Math.floor(+v); }
+    return f;
+  }
+  $('funil').append(...FUNIL.map(([k, nome]) => {
+    const l = html('label', nome), i = html('input'); Object.assign(i, { type: 'number', min: 0, max: 9999999, id: 'f-' + k, inputMode: 'numeric' }); l.append(i);
+    i.onchange = () => {
+      if (ehExemplo) { ehExemplo = false; dados = { conta: {} }; if ($('nome').value === exemplo.estatisticas.nome) $('nome').value = ''; }
+      dados = { ...dados, funil: lerFunil() }; escolhas.emprego = null; if (modelo !== 'emprego') trocarModelo('emprego'); recalcular();
+    };
+    return l;
+  }));
+
+  $('arquivo').onchange = (e) => { receber([...e.target.files]); e.target.value = ''; };
+  for (const ev of ['dragover', 'drop']) addEventListener(ev, (e) => e.preventDefault());
+  $('solte').ondragover = () => $('solte').classList.add('sobre');
+  $('solte').ondragleave = () => $('solte').classList.remove('sobre');
+  $('solte').ondrop = (e) => { $('solte').classList.remove('sobre'); receber([...e.dataTransfer.files]); };
+
+  /* ---------- controles ---------- */
+  function trocarModelo(novo) {
+    modelo = novo;
+    for (const b of $('modelos').children) b.setAttribute('aria-pressed', b.dataset.modelo === modelo);
+  }
+  $('modelos').append(...MODELOS.map(([k, nome]) => { const b = html('button', nome); b.type = 'button'; b.dataset.modelo = k; b.onclick = () => { trocarModelo(k); montarNumeros(); mudouCartao(); }; return b; }));
+  for (const [k, [nome]] of Object.entries(cenas.LISTA)) $('cena').add(new Option(nome, k));
+  $('cena').onchange = $('nome').oninput = $('tamanho').onchange = mudouCartao;
+  $('frase').oninput = () => { fraseEscrita = $('frase').value !== ''; mudouCartao(); };
+  $('periodo').onchange = recalcular;
+  $('foto').onchange = async (e) => {
+    try { foto = e.target.files[0] ? await createImageBitmap(e.target.files[0]) : null; mudouCartao(); } catch { foto = null; $('aviso-gif').textContent = 'Não consegui abrir essa foto.'; }
+  };
+  $('copiar').onclick = async () => {
+    try { await navigator.clipboard.writeText(m.resumo); $('copiar').textContent = 'Copiado'; } catch { getSelection().selectAllChildren($('resumo')); $('copiar').textContent = 'Selecionado, use Ctrl+C'; }
+    setTimeout(() => { $('copiar').textContent = 'Copiar texto'; }, 2500);
+  };
+
+  /* ---------- downloads ---------- */
+  function salvar(blob, ext) {
+    const a = html('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = `panthera-linkedin-${modelo}-${m.ano}.${ext}`; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  function botaoLivre() { $('baixar-gif').disabled = false; $('baixar-gif').textContent = 'Baixar GIF'; $('andamento').hidden = true; }
+  $('baixar-gif').onclick = async () => {
+    const meu = pedido = new AbortController(), k = +$('tamanho').value, congelado = estado();
+    $('baixar-gif').disabled = true; $('baixar-gif').textContent = 'Criando o GIF…'; $('andamento').hidden = false; $('andamento').value = 0; $('aviso-gif').textContent = '';
+    try {
+      const blob = await gif.gerar({ largura: Math.round(cartao.L * k), altura: Math.round(cartao.A * k), quadros: cartao.QUADROS, atraso: cartao.ATRASO, sinal: meu.signal, desenhar: (c, t) => cartao.pintar(c, t, congelado), aviso: (v) => { $('andamento').value = v; } });
+      salvar(blob, 'gif'); $('aviso-gif').textContent = `GIF pronto, com ${metricas.decimal(blob.size / 1e6)} MB.`;
+    } catch (e) { if (e.name !== 'AbortError') $('aviso-gif').textContent = 'O GIF não terminou neste aparelho. Tente o tamanho mais leve.'; }
+    if (pedido === meu) { pedido = null; botaoLivre(); }
+  };
+  $('baixar-png').onclick = () => {
+    const c = document.createElement('canvas'); c.width = cartao.L; c.height = cartao.A; cartao.pintar(c.getContext('2d'), .7, estado());
+    c.toBlob((b) => salvar(b, 'png'), 'image/png');
+  };
+
+  /* ---------- início ---------- */
+  (async () => {
+    logo = new Image(); logo.src = Panthera.LOGO;
+    await Promise.all([logo.decode(), ...[400, 500, 600, 700, 800].map((p) => document.fonts.load(p + ' 20px Inter'))].map((x) => x.catch(() => {})));
+    $('nome').value = exemplo.estatisticas.nome; trocarModelo('ano'); novosDados(); requestAnimationFrame(animar);
+  })();
+})();

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panthera LinkedIn</title>
+<meta name="description" content="Seu ano no LinkedIn em um cartão animado, com gráficos e dicas para achar emprego. O arquivo não sai do seu navegador.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src blob:; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#070506">
+<link rel="icon" href="img/icone.png">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="topo"><img src="img/pantera.webp" alt="" width="44" height="42"><span>Panthera LinkedIn</span></header>
+
+<main>
+  <section class="inicio">
+    <div class="lado">
+      <h1>Seu ano no LinkedIn, para achar emprego</h1>
+      <p class="fraco">Envie o arquivo do LinkedIn e baixe seu cartão animado.</p>
+
+      <label class="solte" id="solte">
+        <input type="file" id="arquivo" accept=".xlsx,.zip,.csv" multiple>
+        <strong>Escolher arquivo</strong>
+        <span>ou solte aqui</span>
+      </label>
+      <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+      <p class="fraco miudo">O arquivo abre no seu navegador e não é enviado a ninguém.</p>
+
+      <details>
+        <summary>Onde pego o arquivo?</summary>
+        <ol>
+          <li>No computador, abra as <a href="https://www.linkedin.com/analytics/creator/content/?metricType=IMPRESSIONS&amp;timeRange=past_365_days" target="_blank" rel="noopener noreferrer">estatísticas do LinkedIn</a>.</li>
+          <li>Escolha 365 dias e clique em Exportar.</li>
+          <li>Para ver também suas candidaturas, <a href="https://www.linkedin.com/mypreferences/d/download-my-data" target="_blank" rel="noopener noreferrer">peça uma cópia dos seus dados</a> e envie o .zip.</li>
+        </ol>
+      </details>
+      <details id="busca">
+        <summary>Minha busca de emprego</summary>
+        <p class="fraco miudo">O LinkedIn não exporta estes números. Preencha os que quiser.</p>
+        <div class="campos" id="funil"></div>
+      </details>
+    </div>
+
+    <div class="cartao">
+      <canvas id="previa" width="1080" height="1350" role="img" aria-label="Prévia do cartão"></canvas>
+      <div class="escolhas" role="group" aria-label="Modelo do cartão" id="modelos"></div>
+      <fieldset>
+        <legend>Métricas do GIF</legend>
+        <div class="campos" id="numeros"></div>
+      </fieldset>
+      <button class="principal" id="baixar-gif">Baixar GIF</button>
+      <progress id="andamento" max="1" value="0" hidden></progress>
+      <p class="aviso" id="aviso-gif" role="status" aria-live="polite"></p>
+      <button class="discreto" id="baixar-png">Baixar imagem parada</button>
+      <details>
+        <summary>Personalizar</summary>
+        <div class="campos">
+          <label>Nome <input id="nome" maxlength="40" autocomplete="off"></label>
+          <label>Frase <input id="frase" maxlength="48" autocomplete="off"></label>
+          <label>Período <select id="periodo"></select></label>
+          <label>Fundo <select id="cena"></select></label>
+          <label>Tamanho do GIF <select id="tamanho"><option value="1">1080 × 1350</option><option value=".6667">720 × 900, mais leve</option></select></label>
+          <label>Foto <input type="file" id="foto" accept="image/*"></label>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="painel">
+    <div class="faixa"><h2>Seus números</h2><span class="selo" id="selo">exemplo, com números inventados</span></div>
+    <div class="fichas" id="fichas"></div>
+    <div class="graficos" id="graficos"></div>
+    <h2>Para achar emprego</h2>
+    <div class="dicas" id="dicas"></div>
+    <div id="empresas-bloco" hidden>
+      <h3>Empresas de quem vê você</h3>
+      <ul class="empresas" id="empresas"></ul>
+    </div>
+    <div id="resumo-bloco" hidden>
+      <h3>Texto pronto para o currículo</h3>
+      <p id="resumo"></p>
+      <button class="discreto" id="copiar">Copiar texto</button>
+    </div>
+  </section>
+</main>
+
+<footer><span>Powered by</span> <span class="assinatura">Mariana BS</span><p class="fraco miudo">Projeto independente, sem vínculo com o LinkedIn.</p></footer>
+<div id="dica" role="tooltip" hidden></div>
+<script src="js/logo.js"></script>
+<script src="js/leitor.js"></script>
+<script src="js/metricas.js"></script>
+<script src="js/cenas.js"></script>
+<script src="js/cartao.js"></script>
+<script src="js/gif.js"></script>
+<script src="js/graficos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
