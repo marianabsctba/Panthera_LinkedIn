@@ -72,3 +72,10 @@ test('recusa arquivo errado com explicação', async () => {
   await assert.rejects(leitor.lerArquivo(new File(['nada'], 'foto.xlsx')), leitor.ErroDeLeitura);
   await assert.rejects(leitor.lerArquivo(planilha([[['oi']]], 'SinglePostAnalytics.xlsx')), /publicação só/);
 });
+
+test('o cartão mostra o total de seguidores, não a soma dos novos', async () => {
+  const d = await leitor.lerArquivo(planilha(PT));
+  assert.deepEqual(metricas.escolher('ano', metricas.calcular(d).numeros), ['impressoes', 'totalSeguidores', 'engajamentos', 'alcance']);
+  d.estatisticas.totalSeguidores = 8;
+  assert.doesNotMatch(metricas.calcular(d).resumo, /novos seguidores/);
+});

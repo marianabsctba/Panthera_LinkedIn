@@ -159,7 +159,8 @@
     const p = [];
     if (n.impressoes) p.push(`${curto(n.impressoes)} de impressões`.replace(/^([\d.,]+( mil)?) de /, '$1 '));
     if (n.alcance) p.push(`${curto(n.alcance)} de pessoas alcançadas`.replace(/^([\d.,]+( mil)?) de /, '$1 '));
-    if (n.novosSeguidores) p.push(`${curto(n.novosSeguidores)} novos seguidores`);
+    /* Novos acima do total só confundem quem lê: nesse caso o texto cita apenas o total. */
+    if (n.novosSeguidores && !(n.novosSeguidores > n.totalSeguidores)) p.push(`${curto(n.novosSeguidores)} novos seguidores`);
     if (!p.length) return '';
     let t = `No LinkedIn, entre ${periodoTexto.replace(' a ', ' e ')}, meu conteúdo teve ${lista(p)}.`.replace(/ (mi|bi) de /g, (_, s) => (s === 'mi' ? ' milhões de ' : ' bilhões de '));
     if (n.totalSeguidores) t += ` Hoje ${inteiro(n.totalSeguidores)} pessoas me seguem.`;
@@ -169,7 +170,7 @@
 
   const pct = (x) => decimal(x) + '%';
   const CATALOGO = {
-    impressoes: ['Impressões', curto], novosSeguidores: ['Novos seguidores', curto], engajamentos: ['Engajamentos', curto],
+    impressoes: ['Impressões', curto], novosSeguidores: ['Novos, sem descontar saídas', curto], engajamentos: ['Engajamentos', curto],
     alcance: ['Pessoas alcançadas', curto], totalSeguidores: ['Seguidores', curto], taxaEngajamento: ['Taxa de engajamento', (x) => decimal(x, 2) + '%'],
     melhorDia: ['Impressões no melhor dia', curto], melhorPublicacao: ['Impressões do melhor post', curto],
     diaForte: ['Dia em que mais apareço', (x) => x], melhorMes: ['Melhor mês', (x) => x],
@@ -182,7 +183,7 @@
     vagasSalvas: ['Vagas salvas', curto], conexoes: ['Novas conexões', curto], convitesEnviados: ['Convites enviados', curto]
   };
   const PREFERIDOS = {
-    ano: ['impressoes', 'novosSeguidores', 'engajamentos', 'alcance', 'totalSeguidores', 'melhorDia', 'taxaEngajamento', 'diaForte'],
+    ano: ['impressoes', 'totalSeguidores', 'engajamentos', 'alcance', 'novosSeguidores', 'melhorDia', 'taxaEngajamento', 'diaForte'],
     emprego: ['entrevistas', 'candidaturas', 'taxaResposta', 'buscas', 'visitas', 'totalSeguidores', 'alcance', 'decisores', 'embalo', 'diaForte', 'impressoes']
   };
   const escolher = (modelo, numeros) => PREFERIDOS[modelo].filter((c) => numeros[c] != null).slice(0, 4);
