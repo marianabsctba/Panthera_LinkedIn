@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panthera LinkedIn</title>
-<meta name="description" content="Seu ano no LinkedIn em um cartão animado, com gráficos e dicas para achar emprego. O arquivo não sai do seu navegador.">
+<meta name="description" content="Seu ano no LinkedIn em um cartão animado, com gráficos e dicas para achar emprego. Processamento local: seus arquivos e dados não são enviados nem retidos pelo Panthera LinkedIn.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; worker-src blob:; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#070506">
@@ -28,18 +28,28 @@
       </ol>
       <a class="abrir" href="https://www.linkedin.com/analytics/creator/content/?metricType=IMPRESSIONS&amp;timeRange=past_365_days" target="_blank" rel="noopener noreferrer">Abrir minhas estatísticas do LinkedIn</a>
 
-      <h2 class="passo"><span>2</span> Envie o arquivo</h2>
+      <h2 class="passo"><span>2</span> Selecione o arquivo</h2>
       <label class="solte" id="solte">
         <input type="file" id="arquivo" accept=".xlsx,.zip,.csv" multiple>
         <strong>Escolher o arquivo do Excel</strong>
         <span>ou solte aqui, o nome começa com AggregateAnalytics</span>
       </label>
       <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
-      <p class="fraco miudo">O arquivo abre no seu navegador e não é enviado a ninguém.</p>
+      <p class="fraco miudo"><b>Privacidade:</b> seus arquivos e dados são processados localmente no navegador. O Panthera LinkedIn não os envia, armazena de forma persistente ou retém após o uso.</p>
+      <details>
+        <summary>Como seus dados são tratados?</summary>
+        <ul class="fraco miudo">
+          <li>Arquivos Excel, CSV, ZIP, fotos e informações digitadas são processados no seu dispositivo, temporariamente na memória da página.</li>
+          <li>A ferramenta não exige login, não possui banco de dados, não usa armazenamento persistente do navegador e não implementa cookies de rastreamento ou serviços de análise de uso.</li>
+          <li>Ao fechar a página, a aplicação não mantém uma cópia dos dados importados. GIFs, imagens e textos que você baixar ou copiar ficam sob seu controle.</li>
+          <li>O site não transmite automaticamente seus dados nem os utiliza para publicidade, treinamento de IA ou compartilhamento com terceiros.</li>
+          <li>Ao abrir links externos, inclusive buscas de vagas e recrutadores no LinkedIn, você passa a utilizar o serviço de destino, sujeito à sua própria política de privacidade. A hospedagem também pode registrar acessos técnicos ao site.</li>
+        </ul>
+      </details>
 
       <details>
         <summary>Quero ver minhas candidaturas também</summary>
-        <p class="fraco miudo">Peça uma cópia dos seus dados ao LinkedIn. Quando o .zip chegar por e-mail, envie aqui em cima, junto com o Excel.</p>
+        <p class="fraco miudo">Peça uma cópia dos seus dados ao LinkedIn. Quando o .zip chegar por e-mail, selecione-o aqui em cima, junto com o Excel.</p>
         <a class="abrir" href="https://www.linkedin.com/mypreferences/d/download-my-data" target="_blank" rel="noopener noreferrer">Pedir meus dados ao LinkedIn</a>
       </details>
       <details id="busca">
