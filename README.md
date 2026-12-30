@@ -10,9 +10,9 @@ Seu ano no LinkedIn em um cartão animado, com gráficos e dicas para achar empr
 
 1. Abra o `index.html` com dois cliques.
 2. No LinkedIn, abra as [estatísticas de conteúdo](https://www.linkedin.com/analytics/creator/content/?metricType=IMPRESSIONS&timeRange=past_365_days), escolha 365 dias e clique em Exportar.
-3. Envie o arquivo `AggregateAnalytics_….xlsx`, escolha as métricas, a cor e o desenho, e baixe o GIF.
+3. Selecione o arquivo `AggregateAnalytics_….xlsx`, escolha as métricas, a cor e o desenho, e baixe o GIF.
 
-Para ver também candidaturas, vagas salvas, conexões e convites, [peça uma cópia dos seus dados](https://www.linkedin.com/mypreferences/d/download-my-data) e envie o `.zip` junto.
+Para ver também candidaturas, vagas salvas, conexões e convites, [peça uma cópia dos seus dados](https://www.linkedin.com/mypreferences/d/download-my-data) e selecione o `.zip` junto.
 
 ## O que tem
 
@@ -24,7 +24,16 @@ Para ver também candidaturas, vagas salvas, conexões e convites, [peça uma c�
 
 ## Privacidade
 
-O arquivo é lido no seu navegador. A página não tem servidor, rastreio nem chamada externa, e a política de segurança dela bloqueia envio de dados.
+**O Panthera LinkedIn não envia nem retém os dados importados.** O processamento é local, no navegador, sem backend de processamento de dados.
+
+- Arquivos Excel, CSV e ZIP, fotos e informações digitadas são processados temporariamente na memória da página. A aplicação não mantém uma cópia desses dados após o uso.
+- Não é necessário criar conta ou informar credenciais. O projeto não possui banco de dados e não utiliza `localStorage`, `sessionStorage`, IndexedDB, cookies de rastreamento ou ferramentas de analytics.
+- Os arquivos GIF e PNG exportados e os textos copiados são disponibilizados somente por ação do usuário e permanecem sob seu controle.
+- Os dados não são utilizados para publicidade, treinamento de IA ou compartilhamento automático com terceiros.
+- A política de segurança de conteúdo (CSP) restringe as conexões da aplicação; scripts, fontes e imagens do projeto são hospedados junto à página.
+- Links externos, incluindo buscas de vagas e recrutadores, levam ao LinkedIn e podem enviar os termos escolhidos ao serviço de destino. O serviço de hospedagem pode manter registros técnicos de acesso, sujeitos à política de privacidade do respectivo provedor.
+
+O código-fonte está disponível neste repositório para inspeção.
 
 ## Limites
 
