@@ -108,11 +108,14 @@
     if (!arquivos.length) return;
     $('aviso').textContent = 'Lendo…';
     const base = ehExemplo ? { conta: {}, funil: lerFunil() } : { ...dados, conta: { ...dados.conta } }, erros = [];
-    let certos = 0;
+    let certos = 0, falta = '';
     for (const a of arquivos) {
       try {
         const r = await leitor.lerArquivo(a); certos++;
-        if (r.estatisticas) { base.estatisticas = r.estatisticas; if (r.estatisticas.nome) $('nome').value = r.estatisticas.nome; }
+        if (r.estatisticas) {
+          const { faltam } = r.estatisticas;
+          falta = faltam?.length ? `O LinkedIn mandou este arquivo sem ${faltam.join(' e sem ')}. Para ver esses dados, exporte um período menor, como 28 dias.` : '';
+          base.estatisticas = r.estatisticas; if (r.estatisticas.nome) $('nome').value = r.estatisticas.nome; }
         if (r.conta) base.conta = leitor.juntarContas(base.conta, r.conta);
       } catch (e) { erros.push(e instanceof leitor.ErroDeLeitura ? e.message : 'Não consegui abrir ' + a.name + '.'); }
     }
@@ -120,7 +123,7 @@
       if (ehExemplo && $('nome').value === exemplo.estatisticas.nome) $('nome').value = '';
       ehExemplo = false; dados = base; novosDados();
     }
-    $('aviso').textContent = [...erros, certos ? 'Pronto, seu cartão está na prévia.' : ''].filter(Boolean).join(' ');
+    $('aviso').textContent = [...erros, certos ? 'Pronto, seu cartão está na prévia.' : '', falta].filter(Boolean).join(' ');
   }
   function lerFunil() {
     const f = {};

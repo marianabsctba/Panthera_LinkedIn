@@ -42,6 +42,7 @@ O código-fonte está disponível neste repositório para inspeção.
 - O export não desconta quem deixou de seguir, por isso os novos seguidores podem passar do total.
 - O melhor dia para postar usa só os posts mais vistos, até 50, que é o que o LinkedIn exporta. Com menos de 10 posts ele não aparece.
 - Alguns exports trazem uma aba demográfica só e não dizem se ela é de quem segue ou de quem vê. Nesse caso o texto fala em "seu público".
+- Em algumas contas, o export de 365 dias vem sem a lista de posts e com alcance zerado. A página avisa e sugere exportar um período menor.
 - Porcentagens "menos de 1%" contam como zero, então "público que decide" é o valor mínimo.
 - A leitura do `.zip` da conta foi testada com arquivos de exemplo, ainda não com um export real.
 

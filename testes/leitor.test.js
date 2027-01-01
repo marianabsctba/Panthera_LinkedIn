@@ -159,3 +159,11 @@ test('segue os títulos quando as colunas vêm em outra ordem', async () => {
   assert.deepEqual(e.diario.map((x) => [x.impressoes, x.engajamentos]), [[100, 1], [200, 2]]); assert.equal(e.alcance, 77); assert.equal(e.totalSeguidores, 5086);
   assert.deepEqual([e.publicacoes[0].impressoes, e.publicacoes[0].engajamentos], [150, 9]); assert.equal(e.seguidores.length, 2);
 });
+
+test('alcance zerado e lista de posts vazia contam como dado que faltou', async () => {
+  const geral = (alcance) => [['Desempenho geral', '12/01/2026 - 14/01/2026'], ['Impressões', '600'], ['Usuários alcançados', alcance]];
+  const incompleto = await leitor.lerArquivo(planilha([geral('0'), PT[1], PT[2].slice(0, 2), PT[3]])), e = incompleto.estatisticas;
+  assert.equal(e.alcance, null); assert.deepEqual(e.faltam, ['a lista de posts', 'o número de pessoas alcançadas']);
+  const m = metricas.calcular(incompleto); assert.equal(m.numeros.alcance, undefined); assert.ok(!metricas.escolher('ano', m.numeros).includes('alcance'));
+  assert.deepEqual((await leitor.lerArquivo(planilha(PT))).estatisticas.faltam, []);
+});

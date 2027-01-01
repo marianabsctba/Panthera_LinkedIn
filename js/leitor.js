@@ -226,6 +226,10 @@
         ? 'Esse é o export de uma publicação só. Abra as estatísticas gerais, escolha 365 dias e exporte de lá.'
         : 'Não achei os números diários nessa planilha. O nome do arquivo certo começa com AggregateAnalytics.');
     }
+    /* Em algumas contas o export de 365 dias vem sem posts e com alcance 0, mesmo com impressões. Zero aqui é falta de dado. */
+    const teveImpressoes = r.diario.some((x) => x.impressoes > 0);
+    if (r.alcance === 0 && teveImpressoes) r.alcance = null;
+    r.faltam = teveImpressoes ? [!r.publicacoes.length && 'a lista de posts', r.alcance === null && 'o número de pessoas alcançadas'].filter(Boolean) : [];
     r.publicos = separarPublicos(demograficas);
     const ler = leitorDeDatas(datas, true, (r.diario.length ? r.diario : r.seguidores).map((x) => x.data));
     for (const lista of [r.diario, r.seguidores, r.publicacoes]) {
