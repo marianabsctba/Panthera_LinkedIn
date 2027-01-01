@@ -8,7 +8,7 @@
   const exemplo = metricas.exemplo();
   let dados = exemplo, ehExemplo = true, m, foto = null, modelo = 'ano', fraseEscrita = false, pedido = null, cor = cenas.tons('#ff1fa8');
   const escolhas = { ano: null, emprego: null };
-  let doGif = {}, graficosEscolhidos = ['semanas', 'dias'];
+  let mexeu = false, doGif = {}, graficosEscolhidos = ['semanas', 'dias'];
 
   const fraseDe = () => (modelo === 'emprego' ? 'Em busca de oportunidades' : 'Meu ' + m.ano);
 
@@ -55,7 +55,7 @@
       const r = html('label', 'Número ' + (i + 1)), s = html('select');
       for (const [k, [nome]] of Object.entries(CATALOGO)) if (m.numeros[k] != null) s.add(new Option(nome, k));
       s.add(new Option('Escrever o meu', 'proprio')); s.add(new Option('Nenhum', 'nenhum')); s.value = b.chave;
-      s.onchange = () => { b.chave = s.value; montarNumeros(); mudouCartao(); }; r.append(s);
+      s.onchange = () => { mexeu = true; b.chave = s.value; delete b.guardada; montarNumeros(); mudouCartao(); }; r.append(s);
       if (b.chave !== 'proprio') return [r];
       const campo = (chave, dica, max) => { const e = html('input'); Object.assign(e, { value: b[chave] || '', placeholder: dica, maxLength: max }); e.setAttribute('aria-label', dica); e.oninput = () => { b[chave] = e.value; mudouCartao(); }; return e; };
       const caixa = html('label', 'O que escrever'); caixa.append(campo('valor', 'Número', 10), campo('rotulo', 'O que ele é', 26)); return [r, caixa];
@@ -65,15 +65,16 @@
   /* ---------- painel ---------- */
   function montarPainel() {
     $('selo').textContent = ehExemplo ? 'exemplo, com números inventados' : m.periodoTexto;
-    const ordem = ['impressoes', 'alcance', 'engajamentos', 'taxaEngajamento', 'totalSeguidores', 'novosSeguidores', 'conversao', 'embalo', 'diaForte', 'melhorDia', 'decisores', 'rh', 'candidaturas', 'empresasDiferentes', 'taxaResposta', 'taxaEntrevista', 'propostas', 'visitas', 'buscas', 'vagasSalvas', 'conexoes', 'convitesEnviados'];
+    const ordem = ['impressoes', 'alcance', 'engajamentos', 'taxaEngajamento', 'totalSeguidores', 'novosSeguidores', 'conversao', 'embalo', 'diaPostar', 'diaForte', 'melhorDia', 'decisoresVeem', 'decisoresSeguem', 'decisores', 'rhVeem', 'rhSeguem', 'rh', 'candidaturas', 'empresasDiferentes', 'taxaResposta', 'taxaEntrevista', 'propostas', 'visitas', 'buscas', 'vagasSalvas', 'conexoes', 'convitesEnviados'];
     $('fichas').replaceChildren(...ordem.filter((k) => m.numeros[k] != null).map((k) => {
-      const f = html('div', null, 'ficha'), [nome, formato] = CATALOGO[k]; f.append(html('b', formato(m.numeros[k])), html('span', nome));
+      const f = html('div', null, 'ficha'), [nome, formato] = CATALOGO[k]; f.append(html('b', formato(m.numeros[k])), html('span', k === 'novosSeguidores' ? 'Novos seguidores. O LinkedIn não desconta quem saiu, então pode passar do total' : nome));
       if (typeof m.numeros[k] === 'number') f.title = metricas.decimal(m.numeros[k], 2);
       return f;
     }));
     graficos.desenhar($('graficos'), m);
     $('dicas').replaceChildren(...m.dicas.map((d) => { const x = html('div'); x.append(html('h3', d.titulo), html('p', d.texto)); return x; }));
-    const empresas = ehExemplo ? [] : m.publico.empresa || [];
+    /* A mesma empresa pode estar entre quem vê e quem segue: aparece uma vez só. */
+    const empresas = ehExemplo ? [] : [...new Map(['veem', 'seguem', 'geral'].flatMap((k) => m.publicos[k]?.empresa || []).map((e) => [e.nome, e])).values()];
     $('empresas-bloco').hidden = !empresas.length;
     $('empresas').replaceChildren(...empresas.map((e) => {
       const li = html('li'), links = html('span'), q = encodeURIComponent;
@@ -88,13 +89,18 @@
   function recalcular() {
     m = metricas.calcular(dados, $('periodo').value || 'tudo');
     doGif = metricas.graficosDoCartao(m);
-    for (const lista of Object.values(escolhas)) lista?.forEach((b) => { if (CATALOGO[b.chave] && m.numeros[b.chave] == null) b.chave = 'nenhum'; });
+    /* Nem todo número existe em todo período. Sem escolha da pessoa, sugere de novo; com escolha, ela volta quando o número voltar. */
+    if (!mexeu) escolhas.ano = escolhas.emprego = null;
+    for (const lista of Object.values(escolhas)) lista?.forEach((b) => {
+      if (b.guardada && m.numeros[b.guardada] != null) { b.chave = b.guardada; delete b.guardada; }
+      if (CATALOGO[b.chave] && m.numeros[b.chave] == null) { b.guardada = b.chave; b.chave = 'nenhum'; }
+    });
     montarNumeros(); montarPainel(); mudouCartao();
   }
   function novosDados() {
     const p = $('periodo'), anos = dados.estatisticas ? metricas.anos(dados.estatisticas) : [];
     p.replaceChildren(new Option('Tudo o que está no arquivo', 'tudo'), ...anos.map((a) => new Option('Só ' + a, a)));
-    escolhas.ano = escolhas.emprego = null; graficosEscolhidos = ['semanas', 'dias']; recalcular();
+    escolhas.ano = escolhas.emprego = null; mexeu = false; graficosEscolhidos = ['semanas', 'dias']; recalcular();
   }
 
   /* ---------- entrada ---------- */
@@ -107,7 +113,7 @@
       try {
         const r = await leitor.lerArquivo(a); certos++;
         if (r.estatisticas) { base.estatisticas = r.estatisticas; if (r.estatisticas.nome) $('nome').value = r.estatisticas.nome; }
-        if (r.conta) Object.assign(base.conta, r.conta);
+        if (r.conta) base.conta = leitor.juntarContas(base.conta, r.conta);
       } catch (e) { erros.push(e instanceof leitor.ErroDeLeitura ? e.message : 'Não consegui abrir ' + a.name + '.'); }
     }
     if (certos) {

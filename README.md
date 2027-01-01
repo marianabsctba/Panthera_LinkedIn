@@ -20,7 +20,8 @@ Para ver também candidaturas, vagas salvas, conexões e convites, [peça uma c�
 - **Oito desenhos em movimento:** fitas, metal líquido, ondas, espiral, aurora, relevo, velocidade e garras.
 - **A cor que quiser:** sete paletas metálicas prontas ou qualquer outra cor.
 - **Gráficos:** impressões por dia, calendário do ano, dia da semana, engajamento, seguidores, e quem vê você por nível, cargo, setor, cidade e tamanho de empresa.
-- **Para achar emprego:** dia em que você mais aparece, quanto do público decide contratação, onde a sua busca trava, vagas e recrutadores das empresas de quem vê você, e um texto pronto para o currículo.
+- **Quem segue e quem vê, lado a lado:** quando o export traz as duas abas demográficas, cada público tem os próprios gráficos e números.
+- **Para achar emprego:** melhor dia para postar, quanto do público decide contratação, onde a sua busca trava, vagas e recrutadores das empresas do seu público, e um texto pronto para o currículo.
 
 ## Privacidade
 
@@ -39,6 +40,8 @@ O código-fonte está disponível neste repositório para inspeção.
 
 - O LinkedIn não exporta visitas ao perfil, respostas nem entrevistas. Esses números são preenchidos à mão.
 - O export não desconta quem deixou de seguir, por isso os novos seguidores podem passar do total.
+- O melhor dia para postar usa só os posts mais vistos, até 50, que é o que o LinkedIn exporta. Com menos de 10 posts ele não aparece.
+- Alguns exports trazem uma aba demográfica só e não dizem se ela é de quem segue ou de quem vê. Nesse caso o texto fala em "seu público".
 - Porcentagens "menos de 1%" contam como zero, então "público que decide" é o valor mínimo.
 - A leitura do `.zip` da conta foi testada com arquivos de exemplo, ainda não com um export real.
 

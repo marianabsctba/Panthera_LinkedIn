@@ -33,8 +33,8 @@ test('lê a planilha em português', async () => {
   const { estatisticas: e } = await leitor.lerArquivo(planilha(PT));
   assert.equal(e.nome, 'Ana Teste'); assert.equal(e.alcance, 320); assert.equal(e.totalSeguidores, 1050);
   assert.equal(e.diario[0].data.toISOString().slice(0, 10), '2026-01-12');
-  assert.deepEqual(e.publico.empresa, [{ nome: 'Pesquisa & Cia', valor: 0, menosDeUm: true }]);
-  assert.equal(e.publico.tamanho.length, 1); assert.equal(e.publicacoes[0].impressoes, 150); assert.equal(e.publicacoes[0].engajamentos, 9);
+  assert.deepEqual(e.publicos.geral.empresa, [{ nome: 'Pesquisa & Cia', valor: 0, menosDeUm: true }]);
+  assert.equal(e.publicos.geral.tamanho.length, 1); assert.equal(e.publicacoes[0].impressoes, 150); assert.equal(e.publicacoes[0].engajamentos, 9);
 });
 
 test('lê a planilha em inglês, com mês antes do dia', async () => {
@@ -42,7 +42,7 @@ test('lê a planilha em inglês, com mês antes do dia', async () => {
     [['Date', 'Impressions', 'Engagements'], ['1/12/2026', '100', '1'], ['1/13/2026', '50', '1']],
     [['Top Demographics', 'Value', 'Percentage'], ['Seniority', 'Manager', '0.12'], ['Company size', '2-10', '&lt; 1%']]]));
   assert.equal(e.diario[0].data.toISOString().slice(0, 10), '2026-01-12');
-  assert.equal(e.publico.senioridade[0].valor, 12); assert.ok(e.publico.tamanho[0].menosDeUm);
+  assert.equal(e.publicos.geral.senioridade[0].valor, 12); assert.ok(e.publicos.geral.tamanho[0].menosDeUm);
 });
 
 test('calcula os números sem inflar', async () => {
@@ -78,4 +78,84 @@ test('o cartão mostra o total de seguidores, não a soma dos novos', async () =
   assert.deepEqual(metricas.escolher('ano', metricas.calcular(d).numeros), ['impressoes', 'totalSeguidores', 'engajamentos', 'alcance']);
   d.estatisticas.totalSeguidores = 8;
   assert.doesNotMatch(metricas.calcular(d).resumo, /novos seguidores/);
+});
+
+const comAbas = (folhas, abas) => new File([zip({
+  ...Object.fromEntries(folhas.map((f, i) => [`xl/worksheets/sheet${i + 1}.xml`, folha(f)])),
+  'xl/workbook.xml': `<workbook><sheets>${abas.map((a, i) => `<sheet name="${a}" r:id="rId${i + 9}" sheetId="${i + 1}"/>`).join('')}</sheets></workbook>`,
+  'xl/_rels/workbook.xml.rels': `<Relationships>${abas.map((a, i) => `<Relationship Id="rId${i + 9}" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}</Relationships>`
+})], 'AggregateAnalytics_Ana_2026-01-01_2026-12-31.xlsx');
+const demografia = (gerente, cidade, parte) => [['Top Demographics', 'Value', 'Percentage'], ['Seniority', 'Manager', gerente], ['Location', cidade, parte], ['Company', 'Itaú', '1%']];
+const SEGUEM = demografia('9%', 'Salvador', '36%'), VEEM = demografia('4%', 'São Paulo', '22%');
+
+test('não soma quem segue com quem vê, em qualquer ordem de abas', async () => {
+  const casos = [
+    [[PT[1], SEGUEM, VEEM], ['ENGAGEMENT', 'AUDIENCE DEMOGRAPHICS', 'CONTENT DEMOGRAPHICS']],
+    [[PT[1], VEEM, SEGUEM], ['ENGAGEMENT', 'CONTENT DEMOGRAPHICS', 'AUDIENCE DEMOGRAPHICS']],
+    [[PT[1], SEGUEM, VEEM], ['Engajamento', 'Dados demográficos do público', 'Dados demográficos do conteúdo']],
+    [[PT[1], SEGUEM, VEEM], ['Engajamento', 'Aba 1', 'Aba 2']]
+  ];
+  for (const [folhas, abas] of casos) {
+    const m = metricas.calcular(await leitor.lerArquivo(comAbas(folhas, abas)));
+    assert.equal(m.numeros.decisoresSeguem, 9, abas.join()); assert.equal(m.numeros.decisoresVeem, 4); assert.equal(m.numeros.decisores, undefined);
+    assert.equal(m.publicos.seguem.cidade[0].nome, 'Salvador'); assert.equal(m.publicos.veem.cidade[0].nome, 'São Paulo');
+    assert.equal(m.publicos.veem.empresa.length, 1);
+    assert.match(m.dicas.map((d) => d.texto).join(), /Quem vê seus posts se concentra em São Paulo/);
+  }
+});
+
+const diarioDe = (dias, f) => Array.from({ length: dias }, (_, i) => { const data = new Date(Date.UTC(2026, 0, 1 + i)); return { data, impressoes: f(i, data), engajamentos: 1 }; });
+const soDiario = (diario, publicacoes = []) => ({ estatisticas: { diario, seguidores: [], publicacoes, publicos: {} } });
+
+test('o dia de postar vem da data do post, não do dia em que ele foi visto', () => {
+  /* Publica na terça (bem) e na quinta (mal), mas é visto na quarta. */
+  const diario = diarioDe(364, (i, d) => (d.getUTCDay() === 3 ? 900 : 100));
+  const posts = [6, 13, 20, 27, 34, 41].flatMap((d) => [[d, 5000], [d + 2, 1000]]).map(([d, impressoes]) => ({ data: new Date(Date.UTC(2026, 0, d)), impressoes, engajamentos: 1 }));
+  const m = metricas.calcular(soDiario(diario, posts));
+  assert.equal(m.numeros.diaForte, 'quarta'); assert.equal(m.numeros.diaPostar, 'terça'); assert.equal(m.dicas[0].titulo, 'Publique na terça');
+  const poucos = metricas.calcular(soDiario(diario, posts.slice(0, 9)));
+  assert.equal(poucos.numeros.diaPostar, undefined); assert.equal(poucos.dicas[0].titulo, 'Você é mais visto na quarta');
+});
+
+test('embalo perto de zero é ritmo estável', () => {
+  const titulo = (depois) => { const m = metricas.calcular(soDiario(diarioDe(180, (i) => (i < 90 ? 1000 : depois)))); return [m.dicas.find((d) => /embalo|estável|ritmo/i.test(d.titulo)).titulo, metricas.CATALOGO.embalo[1](m.numeros.embalo)]; };
+  assert.deepEqual(titulo(1000), ['Ritmo estável', '0%']); assert.deepEqual(titulo(1030), ['Ritmo estável', '+3%']); assert.deepEqual(titulo(970), ['Ritmo estável', '−3%']);
+  assert.equal(titulo(1200)[0], 'Aproveite o embalo'); assert.equal(titulo(800)[0], 'Retome o ritmo');
+});
+
+test('o total de seguidores só aparece no ano em que o arquivo termina', () => {
+  const diario = diarioDe(10, () => 100).map((x, i) => ({ ...x, data: new Date(Date.UTC(2025, 11, 27 + i)) }));
+  const d = soDiario(diario); d.estatisticas.totalSeguidores = 500;
+  assert.equal(metricas.calcular(d, 2025).numeros.totalSeguidores, undefined); assert.doesNotMatch(metricas.calcular(d, 2025).resumo, /me seguem/);
+  assert.equal(metricas.calcular(d, 2026).numeros.totalSeguidores, 500); assert.equal(metricas.calcular(d).numeros.totalSeguidores, 500);
+});
+
+test('a taxa de resposta não mistura períodos', () => {
+  const candidaturas = Array.from({ length: 10 }, (_, i) => ({ data: new Date(Date.UTC(i < 8 ? 2025 : 2026, 0, 5 + i)), empresa: 'E' + i, cargo: 'x' }));
+  const d = { ...soDiario(diarioDe(360, () => 100)), conta: { candidaturas }, funil: { respostas: 5 } };
+  for (const p of ['tudo', 2026]) { const m = metricas.calcular(d, p); assert.equal(m.numeros.candidaturas, 2); assert.equal(m.numeros.taxaResposta, undefined); assert.equal(m.series.funil.length, 1); }
+  assert.equal(metricas.calcular({ conta: { candidaturas }, funil: { respostas: 5 } }).numeros.taxaResposta, 50);
+  assert.equal(metricas.calcular({ ...d, funil: { candidaturas: 20, respostas: 5 } }, 2026).numeros.taxaResposta, 25);
+});
+
+test('vários CSVs somam e o mesmo arquivo duas vezes não duplica', async () => {
+  const csv = async (linhas) => (await leitor.lerArquivo(new File(['First Name,Last Name,Connected On\n' + linhas.join('\n')], 'Connections.csv'))).conta;
+  const a = await csv(['A,B,21 Dec 2026', 'C,D,21 Dec 2026', 'C,D,21 Dec 2026']), b = await csv(['E,F,21 Dec 2026', 'A,B,21 Dec 2026']);
+  assert.equal(a.conexoes.length, 3); assert.equal(leitor.juntarContas(a, b).conexoes.length, 4); assert.equal(leitor.juntarContas(a, a).conexoes.length, 3);
+});
+
+test('export curto: a sequência dos dias decide entre dia/mês e mês/dia', async () => {
+  const dias = async (f) => (await leitor.lerArquivo(planilha([[['Date', 'Impressions', 'Engagements'], ...[2, 3, 4, 5, 6, 7, 8].map((d) => [f(d), '100', '1'])]]))).estatisticas.diario.map((x) => x.data.toISOString().slice(0, 10));
+  const certo = [2, 3, 4, 5, 6, 7, 8].map((d) => '2027-01-0' + d);
+  assert.deepEqual(await dias((d) => `1/${d}/2027`), certo); assert.deepEqual(await dias((d) => `0${d}/01/2027`), certo);
+});
+
+test('segue os títulos quando as colunas vêm em outra ordem', async () => {
+  const { estatisticas: e } = await leitor.lerArquivo(planilha([
+    [['Overall', '1/12/2026 - 1/13/2026'], ['Members reached', '77'], ['Impressions', '300']],
+    [['Date', 'Engagements', 'Impressions'], ['1/12/2026', '1', '100'], ['1/13/2026', '2', '200']],
+    [['Post URL', 'Post publish date', 'Impressions', 'Engagements'], [url, '1/12/2026', '150', '9']],
+    [['Total followers on 1/13/2026: 5,086'], ['Date', 'New followers'], ['1/12/2026', '3'], ['1/13/2026', '4']]]));
+  assert.deepEqual(e.diario.map((x) => [x.impressoes, x.engajamentos]), [[100, 1], [200, 2]]); assert.equal(e.alcance, 77); assert.equal(e.totalSeguidores, 5086);
+  assert.deepEqual([e.publicacoes[0].impressoes, e.publicacoes[0].engajamentos], [150, 9]); assert.equal(e.seguidores.length, 2);
 });

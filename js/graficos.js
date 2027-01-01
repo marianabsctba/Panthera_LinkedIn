@@ -2,7 +2,7 @@
 (function (raiz) {
   'use strict';
   const P = raiz.Panthera = raiz.Panthera || {};
-  const { curto, inteiro, decimal, dataCurta, MESES } = P.metricas;
+  const { curto, inteiro, decimal, dataCurta, MESES, PUBLICOS } = P.metricas;
   const SVG = 'http://www.w3.org/2000/svg', COR = '#ff1fa8', MAIORES = 5;
 
   function el(nome, atributos = {}, ...filhos) {
@@ -126,7 +126,7 @@
     return d;
   }
 
-  function lista({ numeros: n, series: s, publico: p }) {
+  function lista({ numeros: n, series: s, publicos }) {
     const impressoes = (v) => inteiro(v) + ' impressões', pct = (v, x) => (x?.menosDeUm ? 'menos de 1%' : decimal(v) + '%'), g = [];
     if (s.diario) {
       g.push({ titulo: 'Impressões por dia', nota: 'média de 7 dias', forma: 'linha', largo: true, area: true, dados: s.diario.map((d) => ({ data: d.data, valor: d.media, dia: d.impressoes })), formato: (v) => inteiro(v), dica: (d) => `${dataCurta(d.data)}\n${impressoes(d.dia)} no dia\n${inteiro(d.valor)} na média de 7 dias` });
@@ -141,9 +141,10 @@
     if (s.candidaturasMes?.length) g.push({ titulo: 'Candidaturas por mês', forma: 'colunas', dados: s.candidaturasMes, formato: inteiro });
     if (s.cargosCandidatados?.length) g.push({ titulo: 'Cargos em que você se candidatou', forma: 'deitadas', dados: s.cargosCandidatados, formato: inteiro });
     if (s.conexoesMes?.length) g.push({ titulo: 'Novas conexões por mês', forma: 'colunas', dados: s.conexoesMes, formato: inteiro });
-    for (const [chave, titulo] of [['senioridade', 'Nível de quem vê você'], ['cargo', 'Cargos de quem vê você'], ['setor', 'Setores'], ['cidade', 'Cidades'], ['tamanho', 'Tamanho das empresas']]) {
-      const dados = (p[chave] || []).filter((x) => x.valor > 0);
-      if (dados.length) g.push({ titulo, nota: '% do seu público', forma: 'deitadas', dados, formato: pct });
+    for (const [chave, titulo] of [['senioridade', 'Nível'], ['cargo', 'Cargos'], ['setor', 'Setores'], ['cidade', 'Cidades'], ['tamanho', 'Tamanho das empresas']]) {
+      /* Com os dois públicos, ficam lado a lado: o primeiro do par sempre começa a linha. */
+      const pares = Object.entries(PUBLICOS).map(([k, t]) => [t, (publicos[k]?.[chave] || []).filter((x) => x.valor > 0)]).filter(([, dados]) => dados.length);
+      pares.forEach(([t, dados], i) => g.push({ titulo: titulo + ' ' + t.de, nota: '% ' + t.entre, forma: 'deitadas', par: pares.length > 1 && i === 0, dados, formato: pct }));
     }
     if (s.publicacoes?.length) g.push({ titulo: 'Seus posts com mais impressões', forma: 'deitadas', dados: s.publicacoes.map((x) => ({ nome: 'Post de ' + dataCurta(x.data), valor: x.impressoes })), formato: inteiro });
     return g;
@@ -166,7 +167,7 @@
     const medida = new ResizeObserver((l) => l.forEach((x) => pintar(x.target, porArea.get(x.target))));
     observador = { disconnect() { chegada.disconnect(); medida.disconnect(); } };
     onde.replaceChildren(...lista(metricas).map((g) => {
-      const f = html('figure', null, 'grafico' + (g.largo ? ' largo' : '')), t = html('figcaption', g.titulo), area = html('div');
+      const f = html('figure', null, 'grafico' + (g.largo ? ' largo' : '') + (g.par ? ' par' : '')), t = html('figcaption', g.titulo), area = html('div');
       if (g.nota) t.append(html('small', g.nota));
       area.style.minHeight = (g.forma === 'deitadas' ? Math.min(MAIORES, g.dados.length) * 40 : g.forma === 'calendario' ? 150 : 230) + 'px';
       porArea.set(area, g); f.append(t, area, tabela(g)); chegada.observe(area); return f;
